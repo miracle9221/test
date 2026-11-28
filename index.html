@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Подобие треугольников — викторина</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237c5cff'/%3E%3Ccircle cx='50' cy='50' r='17' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0a0c12;--bg-soft:#0f131c;--card:#141926;--card-2:#1a2030;--text:#eef1f8;--muted:#98a1b6;--line:rgba(255,255,255,.09);--accent:#7c5cff;--accent-2:#22d3ee;--accent-soft:rgba(124,92,255,.14);--ok:#34d399;--danger:#fb7185;--radius:18px;--shadow:0 24px 60px -24px rgba(0,0,0,.85);color-scheme:dark;}
+[data-theme="light"]{--bg:#f5f6fb;--bg-soft:#ffffff;--card:#ffffff;--card-2:#f2f4fa;--text:#0d1220;--muted:#5b6579;--line:rgba(13,18,32,.10);--accent:#5b3df5;--accent-2:#0891b2;--accent-soft:rgba(91,61,245,.10);--ok:#059669;--danger:#e11d48;--shadow:0 24px 50px -28px rgba(20,30,60,.35);color-scheme:light;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);line-height:1.55;background-color:var(--bg);background-image:radial-gradient(640px 420px at 8% -8%,rgba(124,92,255,.20),transparent 70%),radial-gradient(520px 400px at 100% 0%,rgba(34,211,238,.12),transparent 70%);background-attachment:fixed;-webkit-font-smoothing:antialiased;transition:background-color .3s,color .3s;}
+a{color:inherit;text-decoration:none}img{max-width:100%;display:block}button{font:inherit;color:inherit}
+::selection{background:var(--accent);color:#fff}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+.spacer{margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--bg-soft);color:var(--text);cursor:pointer;display:grid;place-items:center;transition:.2s;}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}.icon-btn svg{width:18px;height:18px}
+[data-theme="dark"] .sun{display:none}[data-theme="light"] .moon{display:none}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 70px}
+h1{font-size:clamp(26px,4.4vw,38px);letter-spacing:-.03em;font-weight:800;margin:0 0 6px}
+.sub{color:var(--muted);margin:0;max-width:62ch}
+input[type="text"]{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg-soft);color:var(--text);font:inherit;font-size:15px;outline:none;transition:.2s;}
+input[type="text"]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid transparent;font-size:14.5px;font-weight:600;cursor:pointer;transition:transform .16s,box-shadow .2s,background .2s,border-color .2s,color .2s;white-space:nowrap;}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:none}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#5b3df5);color:#fff;box-shadow:0 12px 26px -12px var(--accent)}
+.btn-primary:hover{box-shadow:0 16px 30px -12px var(--accent)}
+.btn-ghost{border-color:var(--line);background:var(--bg-soft);color:var(--text)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{color:var(--danger);border-color:var(--line);background:var(--bg-soft)}
+.btn-danger:hover{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent)}
+.btn svg{width:16px;height:16px}.muted{color:var(--muted)}.hint{font-size:13px;color:var(--muted);margin:14px 0 0}
+.game-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:4px 0 18px}
+.timer{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:var(--shadow)}
+.timer-time{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(26px,4vw,36px);font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:1}
+.timer.low .timer-time{color:var(--danger);animation:blink 1s steps(2,start) infinite}
+@keyframes blink{50%{opacity:.45}}
+.timer-btns{display:flex;gap:6px}
+.timer-btns button{border:1px solid var(--line);background:var(--bg-soft);color:var(--text);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer;transition:.18s}
+.timer-btns button:hover{border-color:var(--accent);color:var(--accent)}.timer-btns button:disabled{opacity:.45;cursor:not-allowed}
+.timeup{display:none;margin:0 0 16px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--danger) 14%,transparent);border:1px solid color-mix(in srgb,var(--danger) 45%,var(--line));color:var(--danger);font-weight:600;font-size:14.5px;text-align:center}
+.timeup.show{display:block}
+.reserve{display:none;margin:0 0 16px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,#f59e0b 13%,transparent);border:1px solid color-mix(in srgb,#f59e0b 45%,var(--line));color:#b45309;font-weight:600;font-size:14.5px;text-align:center}
+[data-theme="dark"] .reserve{color:#fbbf24}.reserve.show{display:block}
+.teams{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.team{position:relative;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--team);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.team-name{width:100%;border:0!important;background:transparent!important;padding:0!important;border-radius:0!important;box-shadow:none!important;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+.team-name:focus{color:var(--text)}
+.team-score{font-size:clamp(28px,5vw,40px);font-weight:800;line-height:1.1;letter-spacing:-.03em;margin:2px 0 8px;color:var(--team);transition:transform .18s}
+.team-score.bump{transform:scale(1.12)}.team-btns{display:flex;gap:6px}
+.mini{flex:1;border:1px solid var(--line);background:var(--bg-soft);color:var(--text);border-radius:9px;padding:7px 6px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.18s}
+.mini:hover{border-color:var(--team);color:var(--team)}.mini.minus:hover{border-color:var(--danger);color:var(--danger)}
+.board-scroll{overflow-x:auto;padding-bottom:8px}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;min-width:760px}
+.cat{display:grid;place-items:center;text-align:center;min-height:82px;padding:10px 8px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#5b3df5);color:#fff;font-weight:700;font-size:clamp(12px,1.25vw,15px);line-height:1.25;letter-spacing:.01em;box-shadow:var(--shadow)}
+.cat:nth-child(2){background:linear-gradient(135deg,#22d3ee,#0891b2)}
+.cat:nth-child(3){background:linear-gradient(135deg,#f472b6,#db2777)}
+.cat:nth-child(4){background:linear-gradient(135deg,#f59e0b,#ea580c)}
+.cat:nth-child(5){background:linear-gradient(135deg,#34d399,#059669)}
+.cell{min-height:88px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:clamp(20px,2.6vw,30px);font-weight:800;letter-spacing:-.02em;cursor:pointer;box-shadow:var(--shadow);transition:.16s;display:grid;place-items:center;position:relative}
+.cell:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}.cell:active{transform:none}
+.cell.used{opacity:.3;cursor:default;transform:none;box-shadow:none}
+.cell.used::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:var(--ok);opacity:.9}
+.cell.used span{opacity:0}
+.game-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.game-foot .btn{font-size:13.5px;padding:9px 15px}
+.qmodal{position:fixed;inset:0;z-index:100;padding:18px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.qmodal.open{opacity:1;visibility:visible}
+.qbackdrop{position:absolute;inset:0;background:rgba(4,6,12,.75);backdrop-filter:blur(6px)}
+.qcard{position:relative;width:100%;max-width:760px;max-height:90vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 40px 100px -30px rgba(0,0,0,.9);transform:translateY(14px) scale(.98);transition:transform .22s}
+.qmodal.open .qcard{transform:none}
+.qclose{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg-soft);color:var(--muted);cursor:pointer;display:grid;place-items:center;transition:.18s}
+.qclose:hover{color:var(--text);border-color:var(--accent);transform:rotate(90deg)}
+.qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 40px 14px 0}
+.qcat{font-size:13px;font-weight:600;color:var(--muted)}
+.qtime{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--bg-soft);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.qtime b{color:var(--text);font-size:14px;font-weight:800}
+.qtime.low{border-color:color-mix(in srgb,var(--danger) 45%,var(--line));color:var(--danger)}
+.qtime.low b{color:var(--danger)}.qtime[hidden]{display:none}
+.qpts{padding:5px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:15px}
+.qtext{font-size:clamp(16px,2vw,19px);line-height:1.6;font-weight:500}
+.qfigure{margin:16px 0 4px;padding:10px 12px;border-radius:14px;background:var(--bg-soft);border:1px solid var(--line)}
+.qfigure[hidden]{display:none}.qfigure svg{width:100%;height:auto;max-height:250px;display:block}
+.qfigure text{fill:currentColor;font-family:inherit;font-size:14px;font-weight:600}
+.qanswer{margin-top:14px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--ok) 12%,transparent);border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));font-size:15px;line-height:1.6}
+.qanswer[hidden]{display:none}.qanswer b{color:var(--ok)}.qreveal{margin-top:16px}.qreveal[hidden]{display:none}
+.qaward{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.qaward .muted{font-size:13px;display:block;margin-bottom:8px}
+.award-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.award{background:color-mix(in srgb,var(--team) 16%,transparent);border-color:color-mix(in srgb,var(--team) 45%,var(--line));color:var(--text);font-size:13px;padding:11px 8px;line-height:1.3}
+.award:hover{background:color-mix(in srgb,var(--team) 30%,transparent);border-color:var(--team);transform:translateY(-1px)}
+.qfoot{display:flex;justify-content:flex-end;margin-top:14px}.qfoot .btn{font-size:13px;padding:8px 14px}
+.res-list{display:grid;gap:10px;margin-top:8px}
+.res-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:var(--bg-soft);border:1px solid var(--line)}
+.res-row .place{font-size:20px;width:34px;text-align:center}
+.res-row .nm{font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res-row .sc{font-weight:800;font-size:18px;color:var(--team)}
+.res-row.first{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.plan-list{display:grid;gap:10px;margin:16px 0}
+.plan-step{display:grid;grid-template-columns:88px 1fr;gap:12px;padding:12px 14px;border-radius:12px;background:var(--bg-soft);border:1px solid var(--line)}
+.plan-step b{display:block;font-size:14.5px}.plan-step p{margin:2px 0 0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.plan-time{font-weight:800;color:var(--accent);font-size:13.5px;font-variant-numeric:tabular-nums}
+.plan-table{margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.plan-row{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;font-size:13.5px;border-bottom:1px solid var(--line)}
+.plan-row:last-child{border-bottom:0}.plan-row span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+.plan-info{font-size:13.5px;color:var(--muted);margin:12px 0 0}.plan-note{font-size:13px;color:var(--muted);margin:0;line-height:1.55}
+.modal{position:fixed;inset:0;z-index:100;padding:18px;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.modal.open{opacity:1;visibility:visible}
+.modal-backdrop{position:absolute;inset:0;background:rgba(4,6,12,.75);backdrop-filter:blur(6px)}
+.modal-card{position:relative;width:100%;max-width:520px;max-height:90vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 40px 100px -30px rgba(0,0,0,.9);transform:translateY(14px) scale(.98);transition:transform .22s}
+.modal.open .modal-card{transform:none}.modal h2{margin:0 0 8px;font-size:20px}
+.modal .close-btn{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg-soft);color:var(--muted);cursor:pointer;display:grid;place-items:center;transition:.18s}
+.modal .close-btn:hover{color:var(--text);border-color:var(--accent);transform:rotate(90deg)}
+.toast{position:fixed;left:50%;bottom:26px;z-index:100;transform:translate(-50%,16px);opacity:0;pointer-events:none;padding:11px 18px;border-radius:12px;background:var(--text);color:var(--bg);font-size:14px;font-weight:600;box-shadow:0 20px 40px -20px rgba(0,0,0,.7);transition:opacity .25s,transform .25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:720px){.teams{grid-template-columns:1fr}.team{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}.team-name{grid-column:1}.team-score{grid-column:2;grid-row:1/3;margin:0;font-size:32px}.team-btns{grid-column:1}.award-row{grid-template-columns:1fr}}
+@media (max-width:560px){.wrap{padding:20px 16px 60px}.plan-step{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.brand{display:inline-flex;align-items:center;gap:8px;padding:8px 2px;font-size:14px;font-weight:600;color:var(--muted)}
+.brand::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="brand">Геометрия · 8 класс</span>
+  <span class="spacer"></span>
+  <button class="icon-btn" data-theme-toggle type="button" aria-label="Переключить тему" aria-pressed="false" title="Переключить тему">
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+</header>
+
+<main class="wrap">
+  <div class="game-head">
+    <div>
+      <h1>Подобие треугольников</h1>
+      <p class="sub">8 класс · 5 категорий · 30 задач · 3 команды · 45 минут</p>
+    </div>
+    <div class="timer" id="timerBox">
+      <span class="timer-time" id="time">40:00</span>
+      <div class="timer-btns">
+        <button id="startPause" type="button" disabled>Старт</button>
+        <button id="resetTimer" type="button" title="Сбросить таймер" aria-label="Сбросить таймер">↺</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="timeup" id="timeup" role="status">Время вышло — подводим итоги!</div>
+  <div class="reserve" id="reserve" role="status">Осталось 5 минут — пора подводить итоги. Резерв уже не тратится на вопросы.</div>
+
+  <section class="teams" id="teams" aria-label="Команды"></section>
+
+  <div class="board-scroll">
+    <div class="board" id="board" aria-label="Табло с вопросами"></div>
+  </div>
+
+  <div class="game-foot">
+    <button class="btn btn-ghost" id="results" type="button">🏆 Итоги</button>
+    <button class="btn btn-ghost" id="plan" type="button">⏱ План урока</button>
+    <button class="btn btn-ghost" id="fullscreen" type="button">⛶ Во весь экран</button>
+    <button class="btn btn-danger" id="resetGame" type="button">Сбросить игру</button>
+  </div>
+
+  <p class="hint">
+    На каждый вопрос отводится своё время по сложности: 100 б. — 30 сек, 200 б. — 45 сек, 300 б. — 1:00, 400 б. — 1:15, 500 б. — 1:30, 800 б. — 3:00. Таймер стартует автоматически при открытии вопроса. 5 минут из 45 оставлены на итоги.
+  </p>
+</main>
+
+<div class="qmodal" id="qmodal" role="dialog" aria-modal="true" aria-labelledby="qtext" aria-hidden="true">
+  <div class="qbackdrop" data-qclose></div>
+  <div class="qcard">
+    <button class="qclose" type="button" data-qclose aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="qhead">
+      <span class="qcat" id="qcat"></span>
+      <span class="qtime" id="qtime" title="Время на обсуждение" hidden>⏱ <b id="qtimeVal">0:00</b></span>
+      <span class="qpts" id="qpts"></span>
+    </div>
+    <div class="qtext" id="qtext"></div>
+    <div class="qfigure" id="qfigure" hidden></div>
+    <button class="btn btn-primary qreveal" id="qreveal" type="button">Показать ответ</button>
+    <div class="qanswer" id="qanswer" hidden></div>
+    <div class="qaward">
+      <span class="muted">Кому засчитать?</span>
+      <div class="award-row" id="awardRow"></div>
+    </div>
+    <div class="qfoot">
+      <button class="btn btn-ghost" type="button" data-qclose>Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="resultsModal" role="dialog" aria-modal="true" aria-labelledby="resultsTitle" aria-hidden="true">
+  <div class="modal-backdrop" data-close-results></div>
+  <div class="modal-card">
+    <button class="close-btn" type="button" data-close-results aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <h2 id="resultsTitle">🏆 Итоги</h2>
+    <div class="res-list" id="resultsList"></div>
+  </div>
+</div>
+
+<div class="modal" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planTitle" aria-hidden="true">
+  <div class="modal-backdrop" data-close-plan></div>
+  <div class="modal-card">
+    <button class="close-btn" type="button" data-close-plan aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <h2 id="planTitle">⏱ План урока</h2>
+    <div class="plan-list">
+      <div class="plan-step"><span class="plan-time">0–2 мин</span><div><b>Оргмомент</b><p>Приветствие, деление на 3 команды, объяснение правил.</p></div></div>
+      <div class="plan-step"><span class="plan-time">2–30 мин</span><div><b>Основная игра</b><p>Вопросы от 100 до 500 баллов.</p></div></div>
+      <div class="plan-step"><span class="plan-time">30–40 мин</span><div><b>Финал</b><p>Суперсложные задачи по 800 баллов.</p></div></div>
+      <div class="plan-step"><span class="plan-time">40–45 мин</span><div><b>Итоги</b><p>Награждение, разбор ошибок.</p></div></div>
+    </div>
+    <div class="plan-table">
+      <div class="plan-row"><span>100 баллов</span><span>0:30</span></div>
+      <div class="plan-row"><span>200 баллов</span><span>0:45</span></div>
+      <div class="plan-row"><span>300 баллов</span><span>1:00</span></div>
+      <div class="plan-row"><span>400 баллов</span><span>1:15</span></div>
+      <div class="plan-row"><span>500 баллов</span><span>1:30</span></div>
+      <div class="plan-row"><span>800 баллов</span><span>3:00</span></div>
+      <div class="plan-row"><span>Резерв на итоги</span><span>5:00</span></div>
+    </div>
+    <p class="plan-info">40 минут на 30 вопросов, 5 — резерв.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+var root = document.documentElement;
+try { var savedTheme = localStorage.getItem('theme'); if (savedTheme) root.dataset.theme = savedTheme; } catch (e) {}
+document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+  function sync() { var light = root.dataset.theme === 'light'; btn.setAttribute('aria-pressed', String(light)); btn.title = light ? 'Включить тёмную тему' : 'Включить светлую тему'; }
+  sync();
+  btn.addEventListener('click', function () { var next = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = next; try { localStorage.setItem('theme', next); } catch (e) {} sync(); });
+});
+var toastEl = document.getElementById('toast');
+var toastTimer = null;
+function toast(msg) { if (!toastEl) return; toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200); }
+function $(id) { return document.getElementById(id); }
+
+var CATEGORIES = { a: 'Теория', b: 'Углы', c: 'Углы с достроением', d: 'Стороны', e: 'Стороны с достроением' };
+
+var QUESTIONS = [
+  { cat: 'a', p: 100, text: 'Сформулируйте признак подобия треугольников по двум углам.', answer: 'Если два угла одного треугольника соответственно равны двум углам другого, то такие треугольники подобны.' },
+  { cat: 'a', p: 200, text: 'Треугольники подобны, коэффициент подобия k = 3. Во сколько раз периметр второго треугольника больше периметра первого?', answer: 'В 3 раза: отношение периметров подобных треугольников равно коэффициенту подобия.' },
+  { cat: 'a', p: 300, text: 'Коэффициент подобия k = 2. Во сколько раз площадь второго треугольника больше площади первого?', answer: 'В 4 раза: отношение площадей равно k² = 2² = 4.' },
+  { cat: 'a', p: 400, text: 'MN — средняя линия треугольника ABC, MN ∥ AC. Чему равен коэффициент подобия треугольников BMN и BAC?', answer: 'k = 1/2. Средняя линия соединяет середины сторон, поэтому BM/BA = BN/BC = MN/AC = 1/2.', svg: '<svg viewBox="0 0 320 200" role="img"><polygon points="30,170 290,170 120,40" fill="none" stroke="currentColor" stroke-width="2"/><line x1="160" y1="170" x2="205" y2="105" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><text x="16" y="190">A</text><text x="292" y="190">B</text><text x="110" y="30">C</text><text x="154" y="190">M</text><text x="210" y="102">N</text></svg>' },
+  { cat: 'a', p: 500, text: 'В прямоугольном треугольнике из вершины прямого угла проведена высота. Докажите, что она делит треугольник на два треугольника, подобных исходному.', answer: 'Каждый из двух малых треугольников имеет прямой угол и общий острый угол с исходным, поэтому они подобны исходному по двум углам. Значит, они подобны и между собой.' },
+  { cat: 'a', p: 800, text: 'Докажите теорему Менелая: если точки A₁, B₁, C₁ лежат на прямых BC, AC, AB треугольника ABC соответственно, то они лежат на одной прямой тогда и только тогда, когда (BA₁/A₁C) · (CB₁/B₁A) · (AC₁/C₁B) = 1.', answer: 'Классическая теорема. Доказательство проводится через опускание перпендикуляров из вершин на прямую или через отношение площадей треугольников.' },
+  { cat: 'b', p: 100, text: 'В треугольниках ABC и DEF ∠A = ∠D, ∠B = ∠E. Найдите ∠F, если ∠C = 40°.', answer: '∠F = ∠C = 40° — соответственные углы подобных треугольников.' },
+  { cat: 'b', p: 200, text: 'Треугольники подобны. В первом ∠A = 50°, ∠B = 60°. Найдите ∠C и угол второго треугольника, соответствующий ему.', answer: '∠C = 180° − 50° − 60° = 70°. Соответствующий угол второго треугольника тоже 70°.' },
+  { cat: 'b', p: 300, text: 'В треугольнике ABC проведена средняя линия MN ∥ AC (M ∈ AB, N ∈ BC). ∠BMN = 65°, ∠BNM = 45°. Найдите углы треугольника ABC.', answer: '∠B = 180° − 65° − 45° = 70°; ∠A = ∠BMN = 65°; ∠C = ∠BNM = 45° (соответственные углы при параллельных прямых).', svg: '<svg viewBox="0 0 320 200" role="img"><polygon points="30,170 290,170 150,40" fill="none" stroke="currentColor" stroke-width="2"/><line x1="160" y1="170" x2="220" y2="105" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><text x="16" y="190">A</text><text x="292" y="190">B</text><text x="140" y="30">C</text><text x="154" y="190">M</text><text x="226" y="102">N</text><text x="138" y="150" fill="#22d3ee" stroke="none">65°</text><text x="228" y="126" fill="#22d3ee" stroke="none">45°</text></svg>' },
+  { cat: 'b', p: 400, text: 'В трапеции ABCD (BC ∥ AD) диагонали пересекаются в точке O. ∠BCO = 40°, ∠CBO = 65°. Найдите ∠OAD и ∠ODA.', answer: 'Треугольники BOC и DOA подобны по двум углам. ∠OAD = ∠BCO = 40°, ∠ODA = ∠CBO = 65°.', svg: '<svg viewBox="0 0 320 200" role="img"><polygon points="30,160 290,160 220,50 100,50" fill="none" stroke="currentColor" stroke-width="2"/><line x1="30" y1="160" x2="220" y2="50" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/><line x1="100" y1="50" x2="290" y2="160" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="160" cy="85" r="3.2" fill="currentColor"/><text x="16" y="178">A</text><text x="294" y="178">D</text><text x="88" y="42">B</text><text x="224" y="42">C</text><text x="166" y="82">O</text></svg>' },
+  { cat: 'b', p: 500, text: 'В треугольнике ABC биссектрисы углов A и B пересекаются в точке I. ∠A = 70°, ∠B = 60°. Найдите ∠AIB.', answer: '∠C = 180° − 70° − 60° = 50°. В треугольнике AIB: ∠IAB = 35°, ∠IBA = 30°, значит ∠AIB = 180° − 35° − 30° = 115°.' },
+  { cat: 'b', p: 800, text: 'В треугольнике ABC биссектриса угла A пересекает сторону BC в точке D. На стороне AC взята точка E так, что AE = AD. Оказалось, что ∠CDE = 15°. Найдите угол A.', answer: '∠A = 60°. Требуется дополнительное построение: на продолжении AD за точку D отложить отрезок, равный DC, и рассмотреть равнобедренные треугольники.' },
+  { cat: 'c', p: 100, text: 'В треугольнике ABC ∠A = 50°, ∠B = 70°. Через вершину C проведена прямая, параллельная AB. Найдите углы, которые эта прямая образует со сторонами AC и BC.', answer: '50° и 70°: это накрест лежащие углы при параллельных прямых.', svg: '<svg viewBox="0 0 320 190" role="img"><polygon points="40,160 260,160 150,50" fill="none" stroke="currentColor" stroke-width="2"/><line x1="10" y1="50" x2="310" y2="50" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><text x="26" y="178">A</text><text x="264" y="178">B</text><text x="140" y="40">C</text><text x="128" y="148" fill="#22d3ee" stroke="none">50°</text><text x="176" y="148" fill="#22d3ee" stroke="none">70°</text></svg>' },
+  { cat: 'c', p: 200, text: 'В треугольнике ABC ∠A = 40°, ∠B = 80°. На продолжении стороны AC за точку C взята точка D так, что CD = CB. Найдите ∠CBD.', answer: '∠BCA = 60°, значит ∠BCD = 120°. Треугольник BCD равнобедренный (CB = CD), поэтому ∠CBD = (180° − 120°)/2 = 30°.', svg: '<svg viewBox="0 0 320 220" role="img"><polygon points="50,190 250,190 140,110" fill="none" stroke="currentColor" stroke-width="2"/><line x1="50" y1="190" x2="230" y2="30" stroke="currentColor" stroke-width="2"/><line x1="250" y1="190" x2="230" y2="30" stroke="currentColor" stroke-width="2"/><text x="36" y="208">A</text><text x="254" y="208">B</text><text x="126" y="104">C</text><text x="236" y="26">D</text><text x="196" y="166" fill="#22d3ee" stroke="none">?</text></svg>' },
+  { cat: 'c', p: 300, text: 'В треугольнике ABC ∠A = 30°, ∠C = 105°. На стороне AB взята точка D так, что CD = CB. Найдите ∠ACD.', answer: '∠B = 180° − 30° − 105° = 45°. Треугольник BCD равнобедренный: ∠CDB = ∠CBD = 45°, значит ∠BCD = 90°. Тогда ∠ACD = 105° − 90° = 15°.', svg: '<svg viewBox="0 0 320 190" role="img"><polygon points="40,160 280,160 120,40" fill="none" stroke="currentColor" stroke-width="2"/><line x1="120" y1="40" x2="170" y2="160" stroke="currentColor" stroke-width="2"/><circle cx="170" cy="160" r="3" fill="currentColor"/><text x="26" y="178">A</text><text x="284" y="178">B</text><text x="110" y="30">C</text><text x="172" y="178">D</text></svg>' },
+  { cat: 'c', p: 400, text: 'В треугольнике ABC ∠A = 40°, ∠B = 60°. На стороне AB взята точка D так, что AD = AC. Найдите ∠BCD.', answer: '∠C = 80°. Треугольник ADC равнобедренный: ∠ADC = ∠ACD = (180° − 40°)/2 = 70°. Тогда ∠BCD = 80° − 70° = 10°.', svg: '<svg viewBox="0 0 320 190" role="img"><polygon points="40,160 280,160 130,40" fill="none" stroke="currentColor" stroke-width="2"/><line x1="130" y1="40" x2="170" y2="160" stroke="currentColor" stroke-width="2"/><circle cx="170" cy="160" r="3" fill="currentColor"/><text x="26" y="178">A</text><text x="284" y="178">B</text><text x="120" y="30">C</text><text x="172" y="178">D</text></svg>' },
+  { cat: 'c', p: 500, text: 'В треугольнике ABC AB = BC, ∠A = 20°. На стороне AC взята точка D так, что AD = AB. Найдите ∠DBC.', answer: '∠C = ∠A = 20°, значит ∠B = 140°. Треугольник ABD равнобедренный: ∠ABD = ∠BDA = (180° − 20°)/2 = 80°. Тогда ∠DBC = 140° − 80° = 60°.', svg: '<svg viewBox="0 0 320 190" role="img"><polygon points="40,160 280,160 160,40" fill="none" stroke="currentColor" stroke-width="2"/><line x1="160" y1="40" x2="118" y2="160" stroke="currentColor" stroke-width="2"/><circle cx="118" cy="160" r="3" fill="currentColor"/><text x="26" y="178">A</text><text x="284" y="178">C</text><text x="150" y="30">B</text><text x="106" y="178">D</text></svg>' },
+  { cat: 'c', p: 800, text: 'В треугольнике ABC (AB < BC) проведены высота BH и медиана BM. Оказалось, что ∠ABH = ∠MBH = ∠MBC. Найдите углы треугольника ABC.', answer: '∠B = 30°, ∠A = 90°, ∠C = 60°. Пусть каждый из равных углов равен x. Тогда ∠A = 90° - 3x, ∠C = 90° - x. Используя свойство медианы прямоугольного треугольника, доказываем, что x = 10°, откуда углы 30°, 60° и 90°.' },
+  { cat: 'd', p: 100, text: 'Треугольники подобны, k = 2. Сторона первого треугольника равна 5 см. Найдите соответствующую сторону второго.', answer: '10 см: 5 · 2 = 10.' },
+  { cat: 'd', p: 200, text: 'В треугольнике ABC MN ∥ AC, M ∈ AB, N ∈ BC, AM = 3, MB = 6, AC = 9. Найдите MN.', answer: 'AB = 9, BM/BA = 6/9 = 2/3, значит MN = (2/3) · 9 = 6.', svg: '<svg viewBox="0 0 320 200" role="img"><polygon points="40,170 260,170 140,40" fill="none" stroke="currentColor" stroke-width="2"/><line x1="113" y1="170" x2="180" y2="83" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><text x="26" y="188">A</text><text x="264" y="188">B</text><text x="130" y="30">C</text><text x="106" y="188">M</text><text x="184" y="80">N</text><text x="68" y="164" fill="#22d3ee" stroke="none">3</text><text x="178" y="188" fill="#22d3ee" stroke="none">6</text><text x="78" y="96" fill="#22d3ee" stroke="none">9</text><text x="142" y="120" fill="#22d3ee" stroke="none">?</text></svg>' },
+  { cat: 'd', p: 300, text: 'Треугольники ABC и A₁B₁C₁ подобны. AB = 6, BC = 8, A₁B₁ = 9. Найдите B₁C₁.', answer: 'k = 9/6 = 1,5; B₁C₁ = 8 · 1,5 = 12.' },
+  { cat: 'd', p: 400, text: 'В трапеции ABCD (BC ∥ AD) диагонали пересекаются в точке O. BO = 3, OD = 6, BC = 4. Найдите AD.', answer: 'Треугольники BOC и DOA подобны; AD/BC = OD/OB = 6/3 = 2, значит AD = 8.', svg: '<svg viewBox="0 0 320 200" role="img"><polygon points="30,160 290,160 220,50 100,50" fill="none" stroke="currentColor" stroke-width="2"/><line x1="30" y1="160" x2="220" y2="50" stroke="currentColor" stroke-width="1.6"/><line x1="100" y1="50" x2="290" y2="160" stroke="currentColor" stroke-width="1.6"/><circle cx="160" cy="85" r="3.2" fill="currentColor"/><text x="16" y="178">A</text><text x="294" y="178">D</text><text x="88" y="42">B</text><text x="224" y="42">C</text><text x="166" y="82">O</text><text x="120" y="66" fill="#22d3ee" stroke="none">3</text><text x="232" y="140" fill="#22d3ee" stroke="none">6</text><text x="152" y="44" fill="#22d3ee" stroke="none">4</text><text x="156" y="178" fill="#22d3ee" stroke="none">?</text></svg>' },
+  { cat: 'd', p: 500, text: 'В прямоугольном треугольнике катеты равны 6 и 8. Найдите высоту, проведённую к гипотенузе.', answer: 'Гипотенуза равна 10. Площадь треугольника 24, поэтому h = 2S/c = 48/10 = 4,8.', svg: '<svg viewBox="0 0 320 200" role="img"><polygon points="30,170 290,170 196,45" fill="none" stroke="currentColor" stroke-width="2"/><path d="M181.6 55.8 L192.4 70.2 L206.8 59.4" fill="none" stroke="currentColor" stroke-width="1.4"/><line x1="196" y1="45" x2="196" y2="170" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/><path d="M184 158 h12 v12" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="16" y="188">A</text><text x="294" y="188">B</text><text x="190" y="36">C</text><text x="200" y="188">H</text><text x="104" y="100" fill="#22d3ee" stroke="none">8</text><text x="250" y="100" fill="#22d3ee" stroke="none">6</text><text x="150" y="188" fill="#22d3ee" stroke="none">10</text><text x="202" y="120" fill="#22d3ee" stroke="none">h</text></svg>' },
+  { cat: 'd', p: 800, text: 'В прямоугольном треугольнике ABC (∠C = 90°) проведена биссектриса CL. Известно, что площадь треугольника ACL равна 3, а площадь BCL равна 4. Найдите гипотенузу AB.', answer: 'AC = 3x, BC = 4x (высоты треугольников равны, так как L на биссектрисе, значит площади относятся как катеты). По теореме Пифагора и свойствам биссектрисы получаем, что гипотенуза AB = 10.' },
+  { cat: 'e', p: 100, text: 'Через середину M стороны AB треугольника ABC проведена прямая, параллельная AC; она пересекает BC в точке N. BC = 10. Найдите BN.', answer: 'MN — средняя линия треугольника, поэтому N — середина BC и BN = 5.' },
+  { cat: 'e', p: 200, text: 'На стороне AB треугольника ABC взята точка D так, что AD : DB = 1 : 2. Через D проведена прямая, параллельная BC; она пересекает AC в точке E. AC = 12. Найдите AE.', answer: 'AD/AB = 1/3, поэтому AE = (1/3) · 12 = 4.' },
+  { cat: 'e', p: 300, text: 'В трапеции ABCD (BC ∥ AD) продолжения боковых сторон AB и CD пересекаются в точке P. BC = 4, AD = 10, AB = 6. Найдите PB.', answer: 'Треугольники PBC и PAD подобны: PB/PA = BC/AD = 4/10 = 2/5. Пусть PB = x, тогда x/(x + 6) = 2/5, откуда 5x = 2x + 12 и x = 4.', svg: '<svg viewBox="0 0 340 220" role="img"><polygon points="50,180 290,180 210,90 130,90" fill="none" stroke="currentColor" stroke-width="2"/><line x1="50" y1="180" x2="170" y2="45" stroke="currentColor" stroke-width="2"/><line x1="290" y1="180" x2="170" y2="45" stroke="currentColor" stroke-width="2"/><circle cx="170" cy="45" r="3" fill="currentColor"/><text x="36" y="198">A</text><text x="294" y="198">D</text><text x="118" y="84">B</text><text x="216" y="84">C</text><text x="176" y="38">P</text><text x="80" y="140" fill="#22d3ee" stroke="none">6</text><text x="160" y="82" fill="#22d3ee" stroke="none">4</text><text x="160" y="198" fill="#22d3ee" stroke="none">10</text><text x="176" y="110" fill="#22d3ee" stroke="none">?</text></svg>' },
+  { cat: 'e', p: 400, text: 'Медианы AM и BN треугольника ABC пересекаются в точке G. Через G проведена прямая, параллельная AB; она пересекает AC и BC в точках K и L. AB = 12. Найдите KL.', answer: 'Медианы точкой пересечения делятся в отношении 2 : 1, считая от вершины. Поэтому треугольник KLC подобен ABC с k = 2/3, значит KL = (2/3) · 12 = 8.', svg: '<svg viewBox="0 0 340 210" role="img"><polygon points="40,180 300,180 150,40" fill="none" stroke="currentColor" stroke-width="2"/><line x1="40" y1="180" x2="225" y2="110" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4"/><line x1="300" y1="180" x2="95" y2="110" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4"/><line x1="77" y1="133" x2="250" y2="133" stroke="currentColor" stroke-width="2"/><circle cx="163" cy="133" r="3.2" fill="currentColor"/><text x="26" y="198">A</text><text x="304" y="198">B</text><text x="140" y="30">C</text><text x="170" y="128">G</text><text x="68" y="150">K</text><text x="252" y="150">L</text><text x="150" y="198" fill="#22d3ee" stroke="none">12</text><text x="156" y="122" fill="#22d3ee" stroke="none">?</text></svg>' },
+  { cat: 'e', p: 500, text: 'В треугольнике ABC на стороне BC взята точка D так, что BD : DC = 2 : 1. Через D проведена прямая, параллельная AB; она пересекает AC в точке E. Площадь ABC равна 36. Найдите площадь CDE.', answer: 'CD/CB = 1/3, значит треугольники CDE и CBA подобны с k = 1/3. Площадь CDE = 36 · (1/3)² = 4.' },
+  { cat: 'e', p: 800, text: 'В треугольнике ABC медианы AA₁ и BB₁ перпендикулярны. AC = 6, BC = 8. Найдите AB.', answer: 'По формуле: если медианы к сторонам a и b перпендикулярны, то a² + b² = 5c². Здесь a = BC = 8, b = AC = 6. 8² + 6² = 100. 5c² = 100 => c = √20 = 2√5.' }
+];
+
+function findQuestion(cat, p) { for (var i = 0; i < QUESTIONS.length; i++) { if (QUESTIONS[i].cat === cat && QUESTIONS[i].p === p) return QUESTIONS[i]; } return { cat: cat, p: p, text: 'Вопрос не найден', answer: '' }; }
+var DEFAULT_TEAMS = ['Вектор', 'Уголок', 'Пифагор'];
+var TEAM_COLORS = ['#7c5cff', '#22d3ee', '#f472b6'];
+var STORAGE_KEY = 'geometry_quiz_v1';
+var QSTATE_KEY = 'geometry_quiz_qtimes_v2';
+var state = { teams: [], solved: {} };
+var questionState = {};
+var currentKey = null;
+var questionRunning = false;
+var questionTickId = null;
+
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+function load() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY); if (!raw) return false;
+    var d = JSON.parse(raw);
+    if (d && Array.isArray(d.teams) && d.teams.length === 3) { state = { teams: d.teams, solved: d.solved || {} }; return true; }
+  } catch (e) {} return false;
+}
+function saveQ() { try { localStorage.setItem(QSTATE_KEY, JSON.stringify(questionState)); } catch (e) {} }
+function loadQ() {
+  try {
+    var raw = localStorage.getItem(QSTATE_KEY); if (!raw) return;
+    var d = JSON.parse(raw); if (d && typeof d === 'object') questionState = d;
+  } catch (e) {}
+}
+
+var GAME_TOTAL_SEC = 45 * 60; var RESERVE_SEC = 5 * 60; var QUESTIONS_BUDGET = GAME_TOTAL_SEC - RESERVE_SEC;
+var DIFF_WEIGHTS = { 100: 1, 200: 1.5, 300: 2, 400: 2.5, 500: 3, 800: 6 }; 
+var BASE_TIME = {};
+(function () {
+  var pts = [100, 200, 300, 400, 500, 800]; var nCat = Object.keys(CATEGORIES).length; var totalW = 0;
+  pts.forEach(function (p) { totalW += DIFF_WEIGHTS[p]; }); totalW *= nCat;
+  pts.forEach(function (p) { BASE_TIME[p] = Math.round(QUESTIONS_BUDGET * DIFF_WEIGHTS[p] / totalW); });
+})();
+
+function qKey(cat, p) { return cat + '_' + p; }
+function getQState(cat, p) {
+  var k = qKey(cat, p);
+  if (!questionState[k]) { questionState[k] = { left: BASE_TIME[p] || 60, awarded: false }; }
+  return questionState[k];
+}
+function totalRemaining() {
+  var sum = 0;
+  Object.keys(CATEGORIES).forEach(function (cat) {
+    [100, 200, 300, 400, 500, 800].forEach(function (p) {
+      var k = qKey(cat, p), s = questionState[k];
+      if (!s) sum += BASE_TIME[p] || 60; else if (!s.awarded) sum += s.left;
+    });
+  });
+  return sum;
+}
+
+var timeEl = $('time'); var timerBox = $('timerBox'); var timeupEl = $('timeup'); var reserveEl = $('reserve');
+var startBtn = $('startPause'); var resetBtn = $('resetTimer'); var qtimeBox = $('qtime'); var qtimeVal = $('qtimeVal');
+
+function fmt(t) { t = Math.max(0, Math.floor(t)); var m = Math.floor(t / 60), s = t % 60; return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); }
+function paintTotal() {
+  var rem = totalRemaining(); timeEl.textContent = fmt(rem);
+  timerBox.classList.toggle('low', rem <= RESERVE_SEC && rem > 0);
+  reserveEl.classList.toggle('show', rem <= RESERVE_SEC && rem > 0);
+  timeupEl.classList.toggle('show', rem <= 0);
+}
+function paintQ() {
+  if (!currentKey) { qtimeBox.hidden = true; return; }
+  var s = questionState[currentKey]; if (!s) { qtimeBox.hidden = true; return; }
+  qtimeBox.hidden = false; qtimeVal.textContent = fmt(s.left);
+  qtimeBox.classList.toggle('low', s.left <= 15 && s.left > 0);
+}
+function updateStartBtn() {
+  if (!currentKey) { startBtn.disabled = true; startBtn.textContent = 'Старт'; }
+  else if (questionRunning) { startBtn.disabled = false; startBtn.textContent = 'Пауза'; }
+  else { startBtn.disabled = false; startBtn.textContent = 'Продолжить'; }
+}
+function startQTick() {
+  if (!currentKey || questionRunning) return;
+  if (questionTickId) clearInterv
+al(questionTickId);
+  questionRunning = true; updateStartBtn();
+  questionTickId = setInterval(function () {
+    var s = questionState[currentKey]; if (!s) { stopQTick(); return; }
+    if (s.left <= 0) { stopQTick(); qtimeBox.classList.add('low'); return; }
+    s.left--; paintQ(); paintTotal();
+    if (s.left % 5 === 0) saveQ();
+  }, 1000);
+}
+function stopQTick() {
+  if (questionTickId) clearInterval(questionTickId);
+  questionTickId = null; questionRunning = false; saveQ(); updateStartBtn();
+}
+function resetQTimers() {
+  stopQTick(); questionState = {}; currentKey = null; saveQ(); paintTotal(); qtimeBox.hidden = true; updateStartBtn();
+}
+startBtn.addEventListener('click', function () { if (!currentKey) return; if (questionRunning) stopQTick(); else startQTick(); });
+resetBtn.addEventListener('click', resetQTimers);
+window.addEventListener('pagehide', saveQ);
+document.addEventListener('visibilitychange', function () { if (document.hidden) saveQ(); });
+
+var teamsEl = $('teams'); var boardEl = $('board');
+function uid() { return Math.random().toString(36).slice(2, 9); }
+function initTeams() {
+  if (!state.teams || state.teams.length !== 3) {
+    state.teams = DEFAULT_TEAMS.map(function (name, i) { return { id: uid(), name: name, score: 0, color: TEAM_COLORS[i] }; });
+  }
+}
+function renderTeams() {
+  teamsEl.innerHTML = '';
+  state.teams.forEach(function (t, i) {
+    var el = document.createElement('div'); el.className = 'team'; el.style.setProperty('--team', t.color);
+    el.innerHTML = '<input class="team-name" type="text" data-team-name="' + i + '" maxlength="16" aria-label="Название команды">' +
+      '<div class="team-score" id="tscore-' + i + '">' + t.score + '</div>' +
+      '<div class="team-btns"><button class="mini plus" type="button" data-plus="' + i + '">+100</button>' +
+      '<button class="mini minus" type="button" data-minus="' + i + '">−100</button></div>';
+    teamsEl.appendChild(el); el.querySelector('.team-name').value = t.name;
+  });
+  teamsEl.querySelectorAll('[data-team-name]').forEach(function (inp) {
+    inp.addEventListener('input', function () { var i = +inp.dataset.teamName; state.teams[i].name = inp.value || 'Команда ' + (i + 1); save(); });
+  });
+  teamsEl.querySelectorAll('[data-plus]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = +b.dataset.plus; state.teams[i].score += 100; save();
+      var s = $('tscore-' + i); if (s) { s.textContent = state.teams[i].score; s.classList.add('bump'); setTimeout(function () { s.classList.remove('bump'); }, 180); }
+    });
+  });
+  teamsEl.querySelectorAll('[data-minus]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = +b.dataset.minus; state.teams[i].score -= 100; save();
+      var s = $('tscore-' + i); if (s) { s.textContent = state.teams[i].score; s.classList.add('bump'); setTimeout(function () { s.classList.remove('bump'); }, 180); }
+    });
+  });
+}
+function renderBoard() {
+  var html = ''; var cats = Object.keys(CATEGORIES);
+  cats.forEach(function (cat) { html += '<div class="cat">' + CATEGORIES[cat] + '</div>'; });
+  [100, 200, 300, 400, 500, 800].forEach(function (p) {
+    cats.forEach(function (cat) {
+      var key = qKey(cat, p); var used = !!state.solved[key];
+      html += '<button class="cell' + (used ? ' used' : '') + '" data-cat="' + cat + '" data-p="' + p + '"' + (used ? ' disabled' : '') + '><span>' + p + '</span></button>';
+    });
+  });
+  boardEl.innerHTML = html;
+}
+function markUsed(cat, p) {
+  var key = qKey(cat, p); if (state.solved[key]) return false;
+  state.solved[key] = true; var s = getQState(cat, p); if (s) { s.awarded = true; saveQ(); }
+  save(); renderBoard(); return true;
+}
+
+var modal = $('qmodal'); var qcat = $('qcat'); var qpts = $('qpts'); var qtext = $('qtext'); var qfigure = $('qfigure'); var qanswer = $('qanswer'); var qreveal = $('qreveal'); var awardRow = $('awardRow'); var currentCat = null; var currentPoints = null;
+
+function openQuestion(cat, p) {
+  currentCat = cat; currentPoints = p; var q = findQuestion(cat, p);
+  qcat.textContent = CATEGORIES[cat]; qpts.textContent = p + ' баллов'; qtext.textContent = q.text || '';
+  if (q.svg) { qfigure.innerHTML = q.svg; qfigure.hidden = false; } else { qfigure.innerHTML = ''; qfigure.hidden = true; }
+  if (q.answer) { qanswer.innerHTML = '<b>Ответ:</b> ' + q.answer; qanswer.hidden = true; qreveal.hidden = false; } else { qanswer.hidden = true; qreveal.hidden = true; }
+  awardRow.innerHTML = state.teams.map(function (t, i) { return '<button class="btn award" type="button" data-award="' + i + '" style="--team:' + t.color + '">' + t.name + ' · +' + p + '</button>'; }).join('');
+  currentKey = qKey(cat, p); getQState(cat, p); paintQ(); startQTick(); updateStartBtn();
+  modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+}
+function closeQuestion() {
+  stopQTick(); currentKey = null; paintQ(); updateStartBtn();
+  modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+}
+boardEl.addEventListener('click', function (e) {
+  var cell = e.target.closest('.cell'); if (!cell || cell.classList.contains('used')) return;
+  openQuestion(cell.dataset.cat, +cell.dataset.p);
+});
+qreveal.addEventListener('click', function () { qanswer.hidden = false; qreveal.hidden = true; });
+awardRow.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-award]'); if (!btn) return;
+  var i = +btn.dataset.award; state.teams[i].score += currentPoints; save();
+  if (markUsed(currentCat, currentPoints)) { toast(state.teams[i].name + ' +' + currentPoints); }
+  closeQuestion(); renderTeams();
+});
+modal.addEventListener('click', function (e) { if (e.target.closest('[data-qclose]')) closeQuestion(); });
+
+var resultsModal = $('resultsModal'); var resultsList = $('resultsList');
+function openResults() {
+  var sorted = state.teams.slice().sort(function (a, b) { return b.score - a.score; });
+  var max = sorted[0] ? sorted[0].score : 0;
+  resultsList.innerHTML = sorted.map(function (t, i) {
+    var medal = i === 0 && max > 0 ? '🥇' : (i === 1 && max > 0 ? '🥈' : (i === 2 && max > 0 ? '🥉' : '·'));
+    return '<div class="res-row' + (i === 0 && max > 0 ? ' first' : '') + '" style="--team:' + t.color + '"><span class="place">' + medal + '</span><span class="nm">' + t.name + '</span><span class="sc">' + t.score + '</span></div>';
+  }).join('');
+  resultsModal.classList.add('open'); resultsModal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+}
+function closeResults() { resultsModal.classList.remove('open'); resultsModal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
+$('results').addEventListener('click', openResults);
+resultsModal.addEventListener('click', function (e) { if (e.target.closest('[data-close-results]')) closeResults(); });
+
+var planModal = $('planModal');
+$('plan').addEventListener('click', function () { planModal.classList.add('open'); planModal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; });
+function closePlan() { planModal.classList.remove('open'); planModal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
+planModal.addEventListener('click', function (e) { if (e.target.closest('[data-close-plan]')) closePlan(); });
+
+$('fullscreen').addEventListener('click', function () { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); else document.exitFullscreen(); });
+$('resetGame').addEventListener('click', function () {
+  if (!confirm('Сбросить очки, вопросы и таймеры?')) return;
+  state.teams.forEach(function (t) { t.score = 0; }); state.solved = {}; save();
+  resetQTimers(); renderTeams(); renderBoard(); closeQuestion(); toast('Игра сброшена');
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { if (modal.classList.contains('open')) closeQuestion(); if (resultsModal.classList.contains('open')) closeResults(); if (planModal.classList.contains('open')) closePlan(); }
+});
+load(); initTeams(); loadQ(); renderTeams(); renderBoard();
+Object.keys(CATEGORIES).forEach(function (cat) { [100, 200, 300, 400, 500, 800].forEach(function (p) { getQState(cat, p); }); });
+paintTotal(); updateStartBtn(); saveQ();
+</script>
+</body>
+</html>
+<!-- КОНЕЦ ФАЙЛА -->
