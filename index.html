@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberlight</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column. A short masthead, the playable board directly under it, then rules and a legend. */
+:root{
+  --bg:#0A1113;
+  --panel:#101B1E;
+  --line:rgba(233,239,234,.12);
+  --fg:#E9EFEA;
+  --muted:#A9B3AE;
+  --gold:#F2B84B;
+  --teal:#7FD6C8;
+  --display:'Unbounded',system-ui,sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{
+  margin:0;
+  padding-block:20px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:var(--bg) radial-gradient(ellipse 70% 40% at 70% 0%,rgba(242,184,75,.18),transparent 70%) no-repeat;
+  color:var(--fg);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.6;
+}
+.wrap{max-width:960px;margin:0 auto}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.14em}
+.tag{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--muted)}
+
+.hero{padding:40px 0 28px;display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--gold)}
+h1{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(34px,7vw,72px);line-height:1.04;letter-spacing:-.01em;text-wrap:balance}
+.lead{margin:0;max-width:600px;font-size:18px;color:var(--muted)}
+
+/* game panel */
+.game{border:1px solid var(--line);border-radius:24px;background:linear-gradient(170deg,rgba(233,239,234,.06),rgba(233,239,234,.015)),var(--panel);padding:clamp(12px,2.4vw,24px);display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.hud{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end}
+.stat{display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat.grow{flex:1 1 160px}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.v{font-family:var(--mono);font-size:16px;font-variant-numeric:tabular-nums}
+.pips{display:flex;gap:6px;min-height:20px;align-items:center}
+.pip{width:14px;height:14px;border-radius:50%;border:2px solid rgba(233,239,234,.35);background:transparent}
+.pip.on{background:var(--fg);border-color:var(--fg)}
+.bar{height:12px;border-radius:999px;background:rgba(233,239,234,.1);overflow:hidden}
+#lightbar{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#B8741A,var(--gold));transition:width .2s}
+
+.stagehost{width:100%}
+.stage{position:relative;display:block;width:max-content;max-width:100%;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+canvas{display:block;touch-action:none;background:var(--bg)}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:rgba(10,17,19,.82)}
+.ov h2{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(22px,4.2vw,40px);line-height:1.1;text-wrap:balance}
+.ov p{margin:0;max-width:440px;font-size:15px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;border:0;border-radius:999px;background:var(--gold);color:#0A1113;font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 10px 36px rgba(242,184,75,.32)}
+.btn:hover{background:#F7C867}
+.msg{min-height:26px;text-align:center;font-size:15px;color:var(--muted)}
+.keys{text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:6px;justify-content:center}
+.dpad button{display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--line);background:rgba(233,239,234,.06);color:var(--fg);cursor:pointer;touch-action:manipulation}
+.dpad button:active{background:rgba(242,184,75,.25)}
+.u{grid-column:2;grid-row:1}.l{grid-column:1;grid-row:2}.w{grid-column:2;grid-row:2}.r{grid-column:3;grid-row:2}.d{grid-column:2;grid-row:3}
+@media (hover:hover) and (pointer:fine){.dpad{display:none}}
+@media (hover:none),(pointer:coarse){.keys{display:none}}
+
+h2.sec{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(24px,3.4vw,38px);line-height:1.15;text-wrap:balance}
+.section{padding-top:64px;display:flex;flex-direction:column;gap:28px}
+.cards{display:flex;flex-wrap:wrap;gap:16px}
+.card{flex:1 1 260px;min-width:0;padding:26px;border-radius:18px;border:1px solid var(--line);background:rgba(233,239,234,.035);display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:19px;font-weight:600}
+.card p{margin:0;font-size:15px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:14px 28px;margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:12px;min-width:0;font-size:15px}
+.legend svg{flex:none}
+.foot{padding-top:56px;font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){#lightbar{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="#top" class="logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z" fill="#F2B84B"/></svg>
+      EMBERLIGHT
+    </a>
+    <span class="tag">ИГРА В БРАУЗЕРЕ</span>
+  </header>
+
+  <div class="hero" id="top">
+    <div class="eyebrow">ROGUELIKE · 6 ЭТАЖЕЙ · БЕСПЛАТНО</div>
+    <h1>Дойди до лестницы, пока горит свет</h1>
+    <p class="lead">Подземелье тонет в темноте. Свет факела держит теней на расстоянии, но гаснет с каждым шагом. Собирай угли, находи лестницу вниз и не дай теням подойти вплотную.</p>
+  </div>
+
+  <section class="game" id="play" aria-label="Игра Emberlight">
+    <div class="hud">
+      <div class="stat"><span class="k">ЗДОРОВЬЕ</span><span class="pips" id="hp" role="img" aria-label="Здоровье"></span></div>
+      <div class="stat grow"><span class="k">СВЕТ</span><div class="bar"><div id="lightbar"></div></div></div>
+      <div class="stat"><span class="k">ЭТАЖ</span><span class="v" id="floor">1 / 6</span></div>
+      <div class="stat"><span class="k">СЧЁТ</span><span class="v" id="score">0</span></div>
+      <div class="stat"><span class="k">РЕКОРД</span><span class="v" id="best">0</span></div>
+    </div>
+
+    <div class="stagehost" id="host">
+      <div class="stage" id="stage">
+        <canvas id="c" role="img" aria-label="Игровое поле: подземелье, которое видно только в свете факела"></canvas>
+        <div class="ov" id="ov">
+          <h2 id="ovTitle">Emberlight</h2>
+          <p id="ovText"></p>
+          <button type="button" class="btn" id="ovBtn">Начать забег</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="keys">СТРЕЛКИ ИЛИ WASD: ХОД · ПРОБЕЛ: ЖДАТЬ · ESC: ПАУЗА</div>
+
+    <div class="dpad" aria-label="Управление">
+      <button type="button" class="u" data-dx="0" data-dy="-1" aria-label="Вверх"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button type="button" class="l" data-dx="-1" data-dy="0" aria-label="Влево"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="w" data-dx="0" data-dy="0" aria-label="Ждать"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg></button>
+      <button type="button" class="r" data-dx="1" data-dy="0" aria-label="Вправо"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="d" data-dx="0" data-dy="1" aria-label="Вниз"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="sec">Как играть</h2>
+    <div class="cards">
+      <div class="card"><h3>Каждый шаг тратит свет</h3><p>Чем меньше света, тем меньше ты видишь. Угли на полу возвращают часть света, а спуск на новый этаж добавляет ещё немного.</p></div>
+      <div class="card"><h3>Тени боятся света</h3><p>Яркий свет иногда заставляет их отступить, но не всегда. Когда свет слабеет, тень подходит вплотную и бьёт. Если тень рядом, шагни на неё, и она рассеется. На третьем этаже появляются быстрые тени.</p></div>
+      <div class="card"><h3>Шесть этажей, один забег</h3><p>У тебя три жизни. Каждый этаж собирается заново и случайно оказывается пещерой, залами или лабиринтом. Рекорд хранится в этом браузере.</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="sec">Знаки на поле</h2>
+    <ul class="legend">
+      <li><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="8" fill="#F2B84B"/><circle cx="14" cy="14" r="12" fill="none" stroke="rgba(242,184,75,.35)"/></svg>Ты</li>
+      <li><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l7 10-7 10-7-10z" fill="#7FD6C8"/></svg>Уголь: +20 света</li>
+      <li><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 6h4v6h6v4h-6v6h-4v-6H6v-4h6z" fill="#E9EFEA"/></svg>Сердце: +1 здоровья</li>
+      <li><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M7 21a7 7 0 0 1 14 0v4l-3.5-2.5L14 25l-3.5-2.5L7 25z" transform="translate(0 -9)" fill="#E9EFEA"/><circle cx="11.5" cy="12" r="1.6" fill="#0A1113"/><circle cx="16.5" cy="12" r="1.6" fill="#0A1113"/></svg>Тень</li>
+      <li><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M7 21a7 7 0 0 1 14 0v4l-3.5-2.5L14 25l-3.5-2.5L7 25z" transform="translate(0 -9)" fill="#E9EFEA" stroke="#F2B84B" stroke-width="2"/><circle cx="11.5" cy="12" r="1.6" fill="#0A1113"/><circle cx="16.5" cy="12" r="1.6" fill="#0A1113"/></svg>Быстрая тень: ходит дважды</li>
+      <li><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="18" width="20" height="4" fill="#E9EFEA"/><rect x="8" y="12" width="16" height="4" fill="#E9EFEA"/><rect x="12" y="6" width="12" height="4" fill="#E9EFEA"/></svg>Лестница вниз</li>
+    </ul>
+  </section>
+
+  <footer class="foot">Вся игра работает в этой вкладке и не требует установки.</footer>
+</div>
+
+<script>
+(function(){
+  var COLS=19, ROWS=13, MAXF=6, MAXHP=3;
+  var DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+  var KIND={cave:'пещера',rooms:'залы',maze:'лабиринт'};
+  var canvas=document.getElementById('c'), ctx=canvas.getContext('2d');
+  var host=document.getElementById('host');
+  var ov=document.getElementById('ov'), ovTitle=document.getElementById('ovTitle'), ovText=document.getElementById('ovText'), ovBtn=document.getElementById('ovBtn');
+  var hpEl=document.getElementById('hp'), lightBar=document.getElementById('lightbar'), floorEl=document.getElementById('floor'), scoreEl=document.getElementById('score'), bestEl=document.getElementById('best'), msgEl=document.getElementById('msg');
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cell=32, dpr=1, W=0, H=0, G={}, best=0, lowWarned=false;
+
+  try{ best=parseInt(localStorage.getItem('emberlight-best'),10)||0; }catch(e){ best=0; }
+
+  function rand(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+  function mix(a,b,t){ return 'rgb('+Math.round(a[0]+(b[0]-a[0])*t)+','+Math.round(a[1]+(b[1]-a[1])*t)+','+Math.round(a[2]+(b[2]-a[2])*t)+')'; }
+  function radius(){ return 1.4+(G.light/100)*3.6; }
+  function score(){ return (G.floor-1)*100+G.kills*20+(G.won?250:0); }
+  function say(t){ msgEl.textContent=t; }
+
+  function resize(){
+    var avail=host.clientWidth||600;
+    cell=Math.max(14,Math.min(46,Math.floor(avail/COLS)));
+    dpr=window.devicePixelRatio||1;
+    W=cell*COLS; H=cell*ROWS;
+    canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
+    canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  }
+
+  function bfs(sx,sy){
+    var d=[],y,x;
+    for(y=0;y<ROWS;y++){ d.push([]); for(x=0;x<COLS;x++) d[y].push(-1); }
+    d[sy][sx]=0;
+    var q=[[sx,sy]];
+    for(var i=0;i<q.length;i++){
+      var cx=q[i][0], cy=q[i][1];
+      for(var k=0;k<4;k++){
+        var nx=cx+DIRS[k][0], ny=cy+DIRS[k][1];
+        if(nx>=0&&ny>=0&&nx<COLS&&ny<ROWS&&!G.map[ny][nx]&&d[ny][nx]<0){ d[ny][nx]=d[cy][cx]+1; q.push([nx,ny]); }
+      }
+    }
+    return {d:d,q:q};
+  }
+
+  function occupied(x,y){
+    if(G.p.x===x&&G.p.y===y) return true;
+    if(G.stairs&&G.stairs.x===x&&G.stairs.y===y) return true;
+    var i;
+    for(i=0;i<G.it.length;i++) if(G.it[i].x===x&&G.it[i].y===y) return true;
+    for(i=0;i<G.en.length;i++) if(G.en[i].x===x&&G.en[i].y===y) return true;
+    return false;
+  }
+
+  function genCave(){
+    var x=rand(1,COLS-2), y=rand(1,ROWS-2), sx=x, sy=y, carved=0, guard=0;
+    var target=Math.floor((COLS-2)*(ROWS-2)*(0.36+Math.random()*0.2));
+    while(carved<target&&guard<8000){
+      guard++;
+      if(G.map[y][x]){ G.map[y][x]=0; carved++; }
+      var d=DIRS[rand(0,3)], nx=x+d[0], ny=y+d[1];
+      if(nx>=1&&nx<=COLS-2&&ny>=1&&ny<=ROWS-2){ x=nx; y=ny; }
+    }
+    return {x:sx,y:sy};
+  }
+
+  function genRooms(){
+    var rooms=[], tries=0, want=rand(5,7), i, yy, xx;
+    while(rooms.length<want&&tries<120){
+      tries++;
+      var w=rand(3,6), h=rand(3,4), rx=rand(1,COLS-1-w), ry=rand(1,ROWS-1-h), ok=true;
+      for(i=0;i<rooms.length;i++){
+        var r=rooms[i];
+        if(rx<r.x+r.w+1&&rx+w+1>r.x&&ry<r.y+r.h+1&&ry+h+1>r.y){ ok=false; break; }
+      }
+      if(!ok) continue;
+      rooms.push({x:rx,y:ry,w:w,h:h});
+      for(yy=ry;yy<ry+h;yy++) for(xx=rx;xx<rx+w;xx++) G.map[yy][xx]=0;
+    }
+    function cxr(r){ return r.x+Math.floor(r.w/2); }
+    function cyr(r){ return r.y+Math.floor(r.h/2); }
+    for(i=1;i<rooms.length;i++){
+      var a=rooms[i-1], b=rooms[i], x=cxr(a), y=cyr(a), tx=cxr(b), ty=cyr(b);
+      while(x!==tx){ G.map[y][x]=0; x+=x<tx?1:-1; }
+      while(y!==ty){ G.map[y][x]=0; y+=y<ty?1:-1; }
+      G.map[y][x]=0;
+    }
+    return {x:cxr(rooms[0]),y:cyr(rooms[0])};
+  }
+
+  function genMaze(){
+    var sx=1+2*rand(0,Math.floor((COLS-3)/2)), sy=1+2*rand(0,Math.floor((ROWS-3)/2));
+    var stack=[[sx,sy]];
+    G.map[sy][sx]=0;
+    while(stack.length){
+      var c=stack[stack.length-1], opts=[];
+      for(var k=0;k<4;k++){
+        var nx=c[0]+DIRS[k][0]*2, ny=c[1]+DIRS[k][1]*2;
+        if(nx>=1&&ny>=1&&nx<=COLS-2&&ny<=ROWS-2&&G.map[ny][nx]) opts.push([nx,ny,c[0]+DIRS[k][0],c[1]+DIRS[k][1]]);
+      }
+      if(!opts.length){ stack.pop(); continue; }
+      var o=opts[rand(0,opts.length-1)];
+      G.map[o[3]][o[2]]=0; G.map[o[1]][o[0]]=0;
+      stack.push([o[0],o[1]]);
+    }
+    for(var n=0;n<14;n++){
+      var wx=rand(2,COLS-3), wy=rand(2,ROWS-3);
+      if(G.map[wy][wx]&&((wx%2===0)!==(wy%2===0))) G.map[wy][wx]=0;
+    }
+    return {x:sx,y:sy};
+  }
+
+  function buildFloor(){
+    var y,x;
+    G.map=[]; G.seen=[]; G.vis=[];
+    for(y=0;y<ROWS;y++){ G.map.push([]); G.seen.push([]); G.vis.push([]); for(x=0;x<COLS;x++){ G.map[y].push(1); G.seen[y].push(false); G.vis[y].push(false); } }
+    var kinds=['cave','rooms','maze'];
+    G.kind=kinds[rand(0,2)];
+    var st=G.kind==='cave'?genCave():(G.kind==='rooms'?genRooms():genMaze());
+    var sx=st.x, sy=st.y;
+    G.p={x:sx,y:sy,vx:sx,vy:sy};
+    G.en=[]; G.it=[]; G.stairs=null;
+    var r=bfs(sx,sy), q=r.q, dist=r.d;
+    var far=q[q.length-1];
+    G.stairs={x:far[0],y:far[1]};
+    function pick(minDist){
+      for(var t=0;t<200;t++){
+        var c=q[rand(0,q.length-1)];
+        if(dist[c[1]][c[0]]>=minDist&&!occupied(c[0],c[1])) return c;
+      }
+      return null;
+    }
+    var embers=Math.max(2,4-Math.floor(G.floor/2)), i, c;
+    for(i=0;i<embers;i++){ c=pick(3); if(c) G.it.push({x:c[0],y:c[1],t:'ember'}); }
+    if(Math.random()<0.3){ c=pick(5); if(c) G.it.push({x:c[0],y:c[1],t:'heart'}); }
+    var foes=Math.min(10,3+G.floor);
+    for(i=0;i<foes;i++){
+      c=pick(5);
+      if(c) G.en.push({x:c[0],y:c[1],vx:c[0],vy:c[1],fast:G.floor>=3&&Math.random()<0.35});
+    }
+    computeVis();
+  }
+
+  function los(x0,y0,x1,y1){
+    var dx=Math.abs(x1-x0), dy=Math.abs(y1-y0), sx=x0<x1?1:-1, sy=y0<y1?1:-1, err=dx-dy, x=x0, y=y0;
+    while(!(x===x1&&y===y1)){
+      if((x!==x0||y!==y0)&&G.map[y][x]) return false;
+      var e2=2*err;
+      if(e2>-dy){ err-=dy; x+=sx; }
+      if(e2<dx){ err+=dx; y+=sy; }
+    }
+    return true;
+  }
+
+  function computeVis(){
+    var r=radius(), px=G.p.x, py=G.p.y;
+    for(var y=0;y<ROWS;y++) for(var x=0;x<COLS;x++){
+      var v=false;
+      if(Math.hypot(x-px,y-py)<=r+0.4&&los(px,py,x,y)) v=true;
+      G.vis[y][x]=v;
+      if(v) G.seen[y][x]=true;
+    }
+  }
+
+  function updateHud(){
+    hpEl.innerHTML='';
+    for(var i=0;i<MAXHP;i++){ var s=document.createElement('i'); s.className='pip'+(i<G.hp?' on':''); hpEl.appendChild(s); }
+    hpEl.setAttribute('aria-label','Здоровье: '+G.hp+' из '+MAXHP);
+    lightBar.style.width=Math.round(G.light)+'%';
+    floorEl.textContent=G.floor+' / '+MAXF;
+    scoreEl.textContent=score();
+    bestEl.textContent=best;
+  }
+
+  function showOv(title,text,btn){
+    ovTitle.textContent=title; ovText.textContent=text; ovBtn.textContent=btn; ov.hidden=false;
+    setTimeout(function(){ try{ ovBtn.focus({preventScroll:true}); }catch(e){} },0);
+  }
+
+  function newRun(){
+    G={floor:1,hp:MAXHP,light:80,kills:0,steps:0,mode:'play',paused:false,won:false,flash:0,dr:0};
+    lowWarned=false;
+    buildFloor();
+    G.dr=radius();
+    ov.hidden=true;
+    updateHud();
+    say('Этаж 1: '+KIND[G.kind]+'. Найди лестницу вниз.');
+  }
+
+  function endRun(kind){
+    G.mode='over';
+    if(kind==='win'){ G.won=true; }
+    var sc=score();
+    var isBest=sc>best;
+    if(isBest){ best=sc; try{ localStorage.setItem('emberlight-best',String(best)); }catch(e){} }
+    updateHud();
+    var stats='Этаж '+G.floor+' из '+MAXF+', убито теней: '+G.kills+', счёт: '+sc+(isBest?'. Это новый рекорд.':'.');
+    if(kind==='win') showOv('Ты вынес свет наверх',stats,'Играть снова');
+    else showOv('Свет погас',stats,'Ещё забег');
+  }
+
+  function pickup(){
+    for(var i=0;i<G.it.length;i++){
+      var it=G.it[i];
+      if(it.x===G.p.x&&it.y===G.p.y){
+        if(it.t==='ember'){ G.light=Math.min(100,G.light+20); say('Уголь: свет разгорается.'); }
+        else { G.hp=Math.min(MAXHP,G.hp+1); say('Сердце: ты чувствуешь себя крепче.'); }
+        G.it.splice(i,1);
+        return;
+      }
+    }
+  }
+
+  function free(x,y,self){
+    if(G.map[y][x]) return false;
+    if(G.p.x===x&&G.p.y===y) return false;
+    for(var i=0;i<G.en.length;i++) if(G.en[i]!==self&&G.en[i].x===x&&G.en[i].y===y) return false;
+    return true;
+  }
+  function stepAway(e){
+    var best=Math.hypot(e.x-G.p.x,e.y-G.p.y), bx=e.x, by=e.y;
+    for(var k=0;k<4;k++){
+      var nx=e.x+DIRS[k][0], ny=e.y+DIRS[k][1];
+      if(!free(nx,ny,e)) continue;
+      var d=Math.hypot(nx-G.p.x,ny-G.p.y);
+      if(d>best){ best=d; bx=nx; by=ny; }
+    }
+    e.x=bx; e.y=by;
+  }
+  function stepToward(e){
+    var best=Math.hypot(e.x-G.p.x,e.y-G.p.y), bx=e.x, by=e.y;
+    for(var k=0;k<4;k++){
+      var nx=e.x+DIRS[k][0], ny=e.y+DIRS[k][1];
+      if(!free(nx,ny,e)) continue;
+      var d=Math.hypot(nx-G.p.x,ny-G.p.y);
+      if(d<best){ best=d; bx=nx; by=ny; }
+    }
+    e.x=bx; e.y=by;
+  }
+  function wander(e){
+    var d=DIRS[rand(0,3)], nx=e.x+d[0], ny=e.y+d[1];
+    if(free(nx,ny,e)){ e.x=nx; e.y=ny; }
+  }
+
+  function enemiesAct(){
+    var r=radius();
+    for(var i=0;i<G.en.length;i++){
+      var e=G.en[i], times=e.fast?2:1;
+      for(var t=0;t<times;t++){
+        if(G.hp<=0) return;
+        var dist=Math.hypot(e.x-G.p.x,e.y-G.p.y);
+        var adj=Math.abs(e.x-G.p.x)+Math.abs(e.y-G.p.y)===1;
+        var lit=G.vis[e.y][e.x];
+        if(adj){
+          if(r<4.2||Math.random()<0.2){ G.hp--; G.flash=1; say('Тень вцепилась в тебя.'); }
+          else stepAway(e);
+          break;
+        }
+        if(lit&&Math.random()<0.5) stepAway(e);
+        else if(dist<=10) stepToward(e);
+        else if(Math.random()<0.5) wander(e);
+      }
+    }
+  }
+
+  function nextFloor(){
+    G.floor++;
+    if(G.floor>MAXF){ G.floor=MAXF; endRun('win'); return; }
+    buildFloor();
+    G.light=Math.min(100,G.light+8);
+    computeVis();
+    updateHud();
+    say('Этаж '+G.floor+': '+KIND[G.kind]+'. Теней больше.');
+  }
+
+  function act(dx,dy){
+    if(G.mode!=='play'||G.paused) return;
+    var p=G.p;
+    if(dx===0&&dy===0){
+      G.light=Math.max(0,G.light-1);
+      say('Ты ждёшь и слушаешь.');
+    } else {
+      var nx=p.x+dx, ny=p.y+dy;
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS||G.map[ny][nx]) return;
+      var ei=-1;
+      for(var i=0;i<G.en.length;i++) if(G.en[i].x===nx&&G.en[i].y===ny) ei=i;
+      if(ei>=0){
+        G.en.splice(ei,1); G.kills++; G.light=Math.max(0,G.light-1);
+        say('Тень рассеялась.');
+      } else {
+        p.x=nx; p.y=ny; G.light=Math.max(0,G.light-3);
+        pickup();
+        if(p.x===G.stairs.x&&p.y===G.stairs.y){ nextFloor(); return; }
+      }
+    }
+    G.steps++;
+    computeVis();
+    enemiesAct();
+    computeVis();
+    if(G.light<25&&!lowWarned){ lowWarned=true; say('Свет почти погас. Ищи уголь.'); }
+    if(G.light>=40) lowWarned=false;
+    updateHud();
+    if(G.hp<=0) endRun('dead');
+  }
+
+  /* input */
+  var KEYS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0],' ':[0,0]};
+  window.addEventListener('keydown',function(e){
+    if(G.mode!=='play'){ return; }
+    if(e.key==='Escape'){
+      if(!G.paused){ G.paused=true; showOv('Пауза','Забег остановлен. Стрелки снова управляют только игрой после продолжения.','Продолжить'); }
+      return;
+    }
+    if(G.paused) return;
+    var m=KEYS[e.key];
+    if(!m) return;
+    if(e.key===' '&&e.target&&e.target.closest&&e.target.closest('button')) return;
+    e.preventDefault();
+    act(m[0],m[1]);
+  });
+  var pad=document.querySelectorAll('.dpad button');
+  for(var pi=0;pi<pad.length;pi++){
+    pad[pi].addEventListener('click',function(){
+      act(parseInt(this.getAttribute('data-dx'),10),parseInt(this.getAttribute('data-dy'),10));
+    });
+  }
+  var sw=null;
+  canvas.addEventListener('pointerdown',function(e){ sw={x:e.clientX,y:e.clientY}; });
+  canvas.addEventListener('pointerup',function(e){
+    if(!sw) return;
+    var dx=e.clientX-sw.x, dy=e.clientY-sw.y; sw=null;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<24) return;
+    if(Math.abs(dx)>Math.abs(dy)) act(dx>0?1:-1,0); else act(0,dy>0?1:-1);
+  });
+  ovBtn.addEventListener('click',function(){
+    if(G.mode==='play'&&G.paused){ G.paused=false; ov.hidden=true; say('Продолжаем.'); }
+    else newRun();
+  });
+
+  /* rendering */
+  var FLOOR_DARK=[15,27,31], FLOOR_WARM=[104,76,34], WALL_DARK=[27,43,49], WALL_WARM=[170,128,68];
+  function ghost(cx,cy,s,alpha,fast){
+    ctx.globalAlpha=alpha;
+    ctx.fillStyle='#E9EFEA';
+    ctx.beginPath();
+    ctx.arc(cx,cy-s*0.06,s*0.32,Math.PI,0);
+    ctx.lineTo(cx+s*0.32,cy+s*0.34);
+    ctx.lineTo(cx+s*0.16,cy+s*0.22);
+    ctx.lineTo(cx,cy+s*0.34);
+    ctx.lineTo(cx-s*0.16,cy+s*0.22);
+    ctx.lineTo(cx-s*0.32,cy+s*0.34);
+    ctx.closePath();
+    ctx.fill();
+    if(fast){ ctx.strokeStyle='#F2B84B'; ctx.lineWidth=Math.max(1.5,s*0.07); ctx.stroke(); }
+    ctx.fillStyle='#0A1113';
+    ctx.beginPath(); ctx.arc(cx-s*0.12,cy-s*0.08,s*0.06,0,6.3); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx+s*0.12,cy-s*0.08,s*0.06,0,6.3); ctx.fill();
+    ctx.globalAlpha=1;
+  }
+
+  function draw(t){
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle='#0A1113';
+    ctx.fillRect(0,0,W,H);
+    if(!G.map) return;
+    var flick=reduce?1:1+0.035*Math.sin(t/110)+0.02*Math.sin(t/47);
+    var R=G.dr*flick, px=G.p.vx, py=G.p.vy, x, y;
+    for(y=0;y<ROWS;y++) for(x=0;x<COLS;x++){
+      if(!G.seen[y][x]) continue;
+      var v=G.vis[y][x], wall=!!G.map[y][x], lit=0;
+      if(v){ lit=Math.max(0,1-Math.hypot(x-px,y-py)/(R+0.7)); lit=Math.pow(lit,0.75); }
+      var col;
+      if(v) col=wall?mix(WALL_DARK,WALL_WARM,lit):mix(FLOOR_DARK,FLOOR_WARM,lit);
+      else col=wall?'rgb(20,32,37)':'rgb(13,22,25)';
+      ctx.fillStyle=col;
+      if(wall){
+        ctx.fillRect(x*cell,y*cell,cell,cell);
+        ctx.fillStyle='rgba(255,255,255,.06)';
+        ctx.fillRect(x*cell,y*cell,cell,cell*0.14);
+      } else {
+        ctx.fillRect(x*cell+0.5,y*cell+0.5,cell-1,cell-1);
+      }
+    }
+    // warm glow around the torch
+    ctx.globalCompositeOperation='lighter';
+    var gx=(px+0.5)*cell, gy=(py+0.5)*cell, gr=Math.max(cell,R*cell*1.15);
+    var gg=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);
+    gg.addColorStop(0,'rgba(242,184,75,.20)');
+    gg.addColorStop(1,'rgba(242,184,75,0)');
+    ctx.fillStyle=gg;
+    ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='source-over';
+
+    // stairs
+    if(G.seen[G.stairs.y][G.stairs.x]){
+      var sv=G.vis[G.stairs.y][G.stairs.x];
+      ctx.globalAlpha=sv?1:0.45;
+      ctx.fillStyle='#E9EFEA';
+      var sx0=G.stairs.x*cell, sy0=G.stairs.y*cell;
+      ctx.fillRect(sx0+cell*0.15,sy0+cell*0.62,cell*0.7,cell*0.14);
+      ctx.fillRect(sx0+cell*0.28,sy0+cell*0.42,cell*0.57,cell*0.14);
+      ctx.fillRect(sx0+cell*0.41,sy0+cell*0.22,cell*0.44,cell*0.14);
+      ctx.globalAlpha=1;
+    }
+    // items
+    for(var i=0;i<G.it.length;i++){
+      var it=G.it[i];
+      if(!G.vis[it.y][it.x]) continue;
+      var cx=(it.x+0.5)*cell, cy=(it.y+0.5)*cell, s=cell;
+      if(it.t==='ember'){
+        ctx.shadowColor='#7FD6C8'; ctx.shadowBlur=cell*0.5;
+        ctx.fillStyle='#7FD6C8';
+        ctx.beginPath(); ctx.moveTo(cx,cy-s*0.3); ctx.lineTo(cx+s*0.2,cy); ctx.lineTo(cx,cy+s*0.3); ctx.lineTo(cx-s*0.2,cy); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur=0;
+      } else {
+        ctx.fillStyle='#E9EFEA';
+        ctx.fillRect(cx-s*0.08,cy-s*0.26,s*0.16,s*0.52);
+        ctx.fillRect(cx-s*0.26,cy-s*0.08,s*0.52,s*0.16);
+      }
+    }
+    // shades (visible only inside the light)
+    for(i=0;i<G.en.length;i++){
+      var e=G.en[i];
+      e.vx+=(e.x-e.vx)*0.35; e.vy+=(e.y-e.vy)*0.35;
+      if(!G.vis[e.y][e.x]) continue;
+      ghost((e.vx+0.5)*cell,(e.vy+0.5)*cell,cell,0.92,e.fast);
+    }
+    // player
+    G.p.vx+=(G.p.x-G.p.vx)*0.35; G.p.vy+=(G.p.y-G.p.vy)*0.35;
+    var ppx=(G.p.vx+0.5)*cell, ppy=(G.p.vy+0.5)*cell;
+    ctx.shadowColor='#F2B84B'; ctx.shadowBlur=cell*0.7;
+    var pg=ctx.createRadialGradient(ppx-cell*0.08,ppy-cell*0.1,0,ppx,ppy,cell*0.3);
+    pg.addColorStop(0,'#FFE3A3'); pg.addColorStop(1,'#F2B84B');
+    ctx.fillStyle=pg;
+    ctx.beginPath(); ctx.arc(ppx,ppy,cell*0.28,0,6.3); ctx.fill();
+    ctx.shadowBlur=0;
+
+    if(G.flash>0.02){
+      ctx.fillStyle='rgba(233,239,234,'+(G.flash*0.35)+')';
+      ctx.fillRect(0,0,W,H);
+      G.flash*=0.88;
+    }
+  }
+
+  function frame(t){
+    if(G.map){ G.dr+=(radius()-G.dr)*0.12; }
+    draw(t||0);
+    requestAnimationFrame(frame);
+  }
+
+  /* boot: a lit demo floor sits behind the start screen */
+  resize();
+  G={floor:1,hp:MAXHP,light:100,kills:0,steps:0,mode:'idle',paused:false,won:false,flash:0,dr:0};
+  buildFloor();
+  G.dr=radius();
+  updateHud();
+  showOv('Emberlight','Стрелки или WASD: ход. Каждый шаг тратит свет. Подбирай угли, бей теней, пока они рядом, и находи лестницу вниз.','Начать забег');
+  window.addEventListener('resize',resize);
+  if(window.ResizeObserver){ new ResizeObserver(resize).observe(host); }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
